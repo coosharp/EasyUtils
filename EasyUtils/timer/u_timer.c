@@ -97,7 +97,7 @@ uint32_t u_timer_loop(void)
         return time_until_next;
 }
 
-void u_timer_update_timebase(uint32_t tick_period)
+void u_timer_increase_tick(uint32_t tick_period)
 {
         ulTicks += tick_period;
 }
