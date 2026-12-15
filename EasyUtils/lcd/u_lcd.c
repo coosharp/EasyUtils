@@ -1,12 +1,12 @@
 /**
- * @file u_tft.c
+ * @file u_lcd.c
  *
  */
   
 /*********************
  *      INCLUDES
  *********************/
-#include "u_tft.h"
+#include "u_lcd.h"
 /**********************
  *  STATIC PROTOTYPES
  **********************/
@@ -14,7 +14,7 @@
 /**********************
  *   GLOBAL FUNCTIONS
  **********************/ 
-void u_tft_draw_line(const struct u_tft * tft, uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1)
+void u_lcd_draw_line(const struct u_lcd * lcd, uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1)
 {
         int dx = x1 - x0;
         int dy = y1 - y0;
@@ -29,7 +29,7 @@ void u_tft_draw_line(const struct u_tft * tft, uint16_t x0, uint16_t y0, uint16_
 
                 for (int x = x0; ; x += sx) {
 
-                        u_tft_draw_point(tft, x, y);
+                        u_lcd_draw_point(lcd, x, y);
 
                         if (x == x1) break;
 
@@ -46,7 +46,7 @@ void u_tft_draw_line(const struct u_tft * tft, uint16_t x0, uint16_t y0, uint16_
 
                 for (int y = y0; ; y += sy) {
 
-                        u_tft_draw_point(tft, x, y);
+                        u_lcd_draw_point(lcd, x, y);
 
                         if (y == y1) break;
 
@@ -59,27 +59,27 @@ void u_tft_draw_line(const struct u_tft * tft, uint16_t x0, uint16_t y0, uint16_
         }
 }
 
-void u_tft_draw_triangle(const struct u_tft * tft, uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1, uint16_t x2, uint16_t y2)
+void u_lcd_draw_triangle(const struct u_lcd * lcd, uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1, uint16_t x2, uint16_t y2)
 {
-        u_tft_draw_line(tft, x0, y0, x1, y1);
-        u_tft_draw_line(tft, x1, y1, x2, y2);
-        u_tft_draw_line(tft, x2, y2, x0, y0);
+        u_lcd_draw_line(lcd, x0, y0, x1, y1);
+        u_lcd_draw_line(lcd, x1, y1, x2, y2);
+        u_lcd_draw_line(lcd, x2, y2, x0, y0);
 }
 
-void u_tft_draw_rectangle(const struct u_tft * tft, uint16_t x, uint16_t y, uint16_t width, uint16_t height)
+void u_lcd_draw_rectangle(const struct u_lcd * lcd, uint16_t x, uint16_t y, uint16_t width, uint16_t height)
 {
         uint16_t x0 = x;
         uint16_t y0 = y;
         uint16_t x1 = x + width;
         uint16_t y1 = y + height;
 
-        u_tft_draw_line(tft, x0, y0, x1, y0); 
-        u_tft_draw_line(tft, x0, y1, x1, y1); 
-        u_tft_draw_line(tft, x0, y0, x0, y1); 
-        u_tft_draw_line(tft, x1, y0, x1, y1); 
+        u_lcd_draw_line(lcd, x0, y0, x1, y0); 
+        u_lcd_draw_line(lcd, x0, y1, x1, y1); 
+        u_lcd_draw_line(lcd, x0, y0, x0, y1); 
+        u_lcd_draw_line(lcd, x1, y0, x1, y1); 
 }
 
-void u_tft_draw_circle(const struct u_tft * tft, uint16_t x, uint16_t y, uint16_t radius)
+void u_lcd_draw_circle(const struct u_lcd * lcd, uint16_t x, uint16_t y, uint16_t radius)
 {
         int32_t cx = x;
         int32_t cy = y;
@@ -88,20 +88,20 @@ void u_tft_draw_circle(const struct u_tft * tft, uint16_t x, uint16_t y, uint16_
         int32_t decision = 1 - (int32_t)radius;
 
         if (radius == 0) {
-                u_tft_draw_point(tft, x, y);
+                u_lcd_draw_point(lcd, x, y);
                 return;
         }
 
         while (x_offset <= y_offset) {
-                u_tft_draw_point(tft, cx + x_offset, cy + y_offset);
-                u_tft_draw_point(tft, cx - x_offset, cy + y_offset);
-                u_tft_draw_point(tft, cx + x_offset, cy - y_offset);
-                u_tft_draw_point(tft, cx - x_offset, cy - y_offset);
+                u_lcd_draw_point(lcd, cx + x_offset, cy + y_offset);
+                u_lcd_draw_point(lcd, cx - x_offset, cy + y_offset);
+                u_lcd_draw_point(lcd, cx + x_offset, cy - y_offset);
+                u_lcd_draw_point(lcd, cx - x_offset, cy - y_offset);
 
-                u_tft_draw_point(tft, cx + y_offset, cy + x_offset);
-                u_tft_draw_point(tft, cx - y_offset, cy + x_offset);
-                u_tft_draw_point(tft, cx + y_offset, cy - x_offset);
-                u_tft_draw_point(tft, cx - y_offset, cy - x_offset);
+                u_lcd_draw_point(lcd, cx + y_offset, cy + x_offset);
+                u_lcd_draw_point(lcd, cx - y_offset, cy + x_offset);
+                u_lcd_draw_point(lcd, cx + y_offset, cy - x_offset);
+                u_lcd_draw_point(lcd, cx - y_offset, cy - x_offset);
 
                 if (decision < 0) {
                         decision += 2 * x_offset + 3;
@@ -113,17 +113,17 @@ void u_tft_draw_circle(const struct u_tft * tft, uint16_t x, uint16_t y, uint16_
         }
 }
 
-void u_tft_draw_ellipse(const struct u_tft * tft, uint16_t x, uint16_t y, uint16_t a, uint16_t b)
+void u_lcd_draw_ellipse(const struct u_lcd * lcd, uint16_t x, uint16_t y, uint16_t a, uint16_t b)
 {
-        if (a == 0 && b == 0) { u_tft_draw_point(tft, x, y); return; }
+        if (a == 0 && b == 0) { u_lcd_draw_point(lcd, x, y); return; }
         if (a == 0) {
                 for (int y_offset = -(int)b; y_offset <= b; y_offset++)
-                        u_tft_draw_point(tft, x, y + y_offset);
+                        u_lcd_draw_point(lcd, x, y + y_offset);
                 return;
         }
         if (b == 0) {
                 for (int x_offset = -(int)a; x_offset <= a; x_offset++)
-                        u_tft_draw_point(tft, x + x_offset, y);
+                        u_lcd_draw_point(lcd, x + x_offset, y);
                 return;
         }
 
@@ -136,10 +136,10 @@ void u_tft_draw_ellipse(const struct u_tft * tft, uint16_t x, uint16_t y, uint16
         long long e2;
 
         do {
-                u_tft_draw_point(tft, (uint16_t)(x - x_offset), (uint16_t)(y + y_offset));
-                u_tft_draw_point(tft, (uint16_t)(x + x_offset), (uint16_t)(y + y_offset));
-                u_tft_draw_point(tft, (uint16_t)(x + x_offset), (uint16_t)(y - y_offset));
-                u_tft_draw_point(tft, (uint16_t)(x - x_offset), (uint16_t)(y - y_offset));
+                u_lcd_draw_point(lcd, (uint16_t)(x - x_offset), (uint16_t)(y + y_offset));
+                u_lcd_draw_point(lcd, (uint16_t)(x + x_offset), (uint16_t)(y + y_offset));
+                u_lcd_draw_point(lcd, (uint16_t)(x + x_offset), (uint16_t)(y - y_offset));
+                u_lcd_draw_point(lcd, (uint16_t)(x - x_offset), (uint16_t)(y - y_offset));
 
                 e2 = 2 * err;
                 if (e2 >= dx) { x_offset++; err += dx += 2 * b2; }
@@ -147,25 +147,25 @@ void u_tft_draw_ellipse(const struct u_tft * tft, uint16_t x, uint16_t y, uint16
         } while (x_offset <= 0);
 
         while (y_offset++ < b) {
-                u_tft_draw_point(tft, x, (uint16_t)(y + y_offset));
-                u_tft_draw_point(tft, x, (uint16_t)(y - y_offset));
+                u_lcd_draw_point(lcd, x, (uint16_t)(y + y_offset));
+                u_lcd_draw_point(lcd, x, (uint16_t)(y - y_offset));
         }
 }
 
-void u_tft_fill_circle(const struct u_tft *tft, uint16_t x, uint16_t y, uint16_t radius)
+void u_lcd_fill_circle(const struct u_lcd *lcd, uint16_t x, uint16_t y, uint16_t radius)
 {
         int x_offset = radius;
         int y_offset = 0;
         int err = 1 - radius;
 
         while (x_offset >= y_offset) {
-                u_tft_fill_rectangle(tft, x - x_offset, y + y_offset, 2 * x_offset + 1, 1);
+                u_lcd_fill_rectangle(lcd, x - x_offset, y + y_offset, 2 * x_offset + 1, 1);
                 if (y_offset != 0) {
-                        u_tft_fill_rectangle(tft, x - x_offset, y - y_offset, 2 * x_offset + 1, 1);
+                        u_lcd_fill_rectangle(lcd, x - x_offset, y - y_offset, 2 * x_offset + 1, 1);
                 }
                 if (x_offset != y_offset) {
-                        u_tft_fill_rectangle(tft, x - y_offset, y + x_offset, 2 * y_offset + 1, 1);
-                        u_tft_fill_rectangle(tft, x - y_offset, y - x_offset, 2 * y_offset + 1, 1);
+                        u_lcd_fill_rectangle(lcd, x - y_offset, y + x_offset, 2 * y_offset + 1, 1);
+                        u_lcd_fill_rectangle(lcd, x - y_offset, y - x_offset, 2 * y_offset + 1, 1);
                 }
 
                 y_offset++;
@@ -179,7 +179,7 @@ void u_tft_fill_circle(const struct u_tft *tft, uint16_t x, uint16_t y, uint16_t
         }
 }
 
-void u_tft_fill_ellipse(const struct u_tft *tft, uint16_t x, uint16_t y, uint16_t a, uint16_t b)
+void u_lcd_fill_ellipse(const struct u_lcd *lcd, uint16_t x, uint16_t y, uint16_t a, uint16_t b)
 {
         if (a < 1 || b < 1) return;
 
@@ -194,8 +194,8 @@ void u_tft_fill_ellipse(const struct u_tft *tft, uint16_t x, uint16_t y, uint16_
                 x_offset++)
         {
                 int w = 2 * x_offset + 1;
-                u_tft_fill_rectangle(tft, (uint16_t)(x - x_offset), (uint16_t)(y - y_offset), (uint16_t)w, 1);
-                u_tft_fill_rectangle(tft, (uint16_t)(x - x_offset), (uint16_t)(y + y_offset), (uint16_t)w, 1);
+                u_lcd_fill_rectangle(lcd, (uint16_t)(x - x_offset), (uint16_t)(y - y_offset), (uint16_t)w, 1);
+                u_lcd_fill_rectangle(lcd, (uint16_t)(x - x_offset), (uint16_t)(y + y_offset), (uint16_t)w, 1);
 
                 if (s >= 0) {
                         s += fx2 * (1 - y_offset);
@@ -209,8 +209,8 @@ void u_tft_fill_ellipse(const struct u_tft *tft, uint16_t x, uint16_t y, uint16_
                 y_offset++)
         {
                 int w = 2 * x_offset + 1;
-                u_tft_fill_rectangle(tft, (uint16_t)(x - x_offset), (uint16_t)(y - y_offset), (uint16_t)w, 1);
-                u_tft_fill_rectangle(tft, (uint16_t)(x - x_offset), (uint16_t)(y + y_offset), (uint16_t)w, 1);
+                u_lcd_fill_rectangle(lcd, (uint16_t)(x - x_offset), (uint16_t)(y - y_offset), (uint16_t)w, 1);
+                u_lcd_fill_rectangle(lcd, (uint16_t)(x - x_offset), (uint16_t)(y + y_offset), (uint16_t)w, 1);
 
                 if (s >= 0) {
                         s += fy2 * (1 - x_offset);
@@ -220,9 +220,9 @@ void u_tft_fill_ellipse(const struct u_tft *tft, uint16_t x, uint16_t y, uint16_
         }
 }
 
-void u_tft_clear(const struct u_tft * tft)
+void u_lcd_clear(const struct u_lcd * lcd)
 {
-        u_tft_fill_rectangle(tft, 0, 0, tft->width, tft->height);
+        u_lcd_fill_rectangle(lcd, 0, 0, lcd->width, lcd->height);
 }
 
 /**********************
