@@ -22,7 +22,7 @@ int main(void)
         u_timer_create(&timer, timer_cb, 10, 20, (void *)0x1234);
 
         for (i = 0; i < 1000; i++) {
-                u_timer_update_timebase(1);
+                u_timer_increase_tick(1);
                 u_timer_loop();
         }
 

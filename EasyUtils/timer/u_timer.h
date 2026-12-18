@@ -48,6 +48,7 @@ struct u_timer
 
 void            u_timer_create          (struct u_timer * timer, u_timer_cb_t callback, uint32_t period, int32_t repeat_count, void * user_data);
 void            u_timer_destroy         (struct u_timer * timer);
+uint32_t        u_timer_handler         (struct u_timer * timer, uint32_t current_tick);
 uint32_t        u_timer_loop            (void);
 void            u_timer_increase_tick   (uint32_t tick_period);
 void            u_timer_pause           (struct u_timer * timer);

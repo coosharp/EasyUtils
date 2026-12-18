@@ -19,6 +19,7 @@
  *  STATIC PROTOTYPES
  **********************/
 static uint32_t _get_remaining_time(struct u_timer * timer, uint32_t current_tick);
+static uint32_t _handle_timer(struct u_timer * timer, uint32_t current_tick);
 static void _add_timer(struct u_timer * timer);
 static void _remove_timer(struct u_timer * timer);
 /**********************
@@ -47,38 +48,18 @@ void u_timer_destroy(struct u_timer * timer)
         _remove_timer(timer);
 }
 
+uint32_t u_timer_handler(struct u_timer * timer, uint32_t current_tick)
+{
+        return _handle_timer(timer, current_tick);
+}
+
 uint32_t u_timer_loop(void)
 {
         uint32_t now_tick = ulTicks;
         struct u_timer * timer_node = tTimerList;
 
         while (timer_node != NULL) {
-                if (!timer_node->paused && (now_tick - timer_node->last_run) >= timer_node->period) {
-                
-                        timer_node->last_run = now_tick;
-                        
-                        /* Timer period elapsed, call the timer callback */
-                        if (timer_node->callback) {
-                                timer_node->callback(timer_node);
-                        }
-
-                        /* Handle repeat count */
-                        if (timer_node->repeat_count > 0) {
-
-                                timer_node->repeat_count--;
-
-                                if (timer_node->repeat_count == 0) {
-
-                                        struct u_timer * to_delete = timer_node;
-                                        timer_node = timer_node->next; /* Move to next before deletion */
-
-                                        if (to_delete->auto_delete) {
-                                                u_timer_destroy(to_delete);
-                                        }
-                                        continue; /* Skip the increment of timer_node */
-                                }
-                        }
-                }
+                _handle_timer(timer_node, now_tick);
                 timer_node = timer_node->next;
         }
 
@@ -146,6 +127,28 @@ void u_timer_set_user_data(struct u_timer * timer, void * user_data)
 /**********************
  *   STATIC FUNCTIONS
  **********************/
+static uint32_t _handle_timer(struct u_timer * timer, uint32_t current_tick)
+{
+        if (!timer->paused && (current_tick - timer->last_run) >= timer->period) {
+                timer->last_run = current_tick;
+
+                if (timer->callback) {
+                        timer->callback(timer);
+                }
+
+                if (timer->repeat_count > 0) {
+                        timer->repeat_count--;
+
+                        if (timer->repeat_count == 0 && timer->auto_delete) {
+                                u_timer_destroy(timer);
+                                return U_TIMER_NO_TIMER_READY;
+                        }
+                }
+        }
+
+        return _get_remaining_time(timer, current_tick);
+}
+
 static uint32_t _get_remaining_time(struct u_timer * timer, uint32_t current_tick)
 {
         if(timer->paused) {
