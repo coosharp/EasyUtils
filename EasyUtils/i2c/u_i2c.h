@@ -22,7 +22,7 @@ typedef void (* u_i2c_write_sda_t)(uint8_t level, void * user_data);
 typedef void (* u_i2c_write_scl_t)(uint8_t level, void * user_data);
 typedef uint8_t (* u_i2c_read_sda_t)(void * user_data);
 typedef uint8_t (* u_i2c_read_scl_t)(void * user_data);
-typedef void (* u_i2c_delay_us)(uint32_t num);
+typedef void (* u_i2c_delay_us_t)(uint32_t num);
 
 enum u_i2c_speed
 {
@@ -54,7 +54,7 @@ struct u_i2c_io
     u_i2c_write_scl_t write_scl;
     u_i2c_read_sda_t read_sda;
     u_i2c_read_scl_t read_scl;
-    u_i2c_delay_us delay_us;
+    u_i2c_delay_us_t delay_us;
 };
 
 struct u_i2c
