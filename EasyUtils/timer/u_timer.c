@@ -26,12 +26,18 @@ static void _remove_timer(struct u_timer * timer);
  *  STATIC VARIABLES
  **********************/
 static uint32_t ulTicks = 0;
-static struct u_timer * tTimerList = NULL;
+static struct u_timer * tpTimerList = NULL;
 /**********************
  *   GLOBAL FUNCTIONS
  **********************/ 
 void u_timer_create(struct u_timer * timer, u_timer_cb_t callback, uint32_t period, int32_t repeat_count, void * user_data)
 {
+        struct u_timer ** pp = &tpTimerList;
+        while(*pp) {
+                if(*pp == timer) return;
+                pp = &(*pp)->next;
+        }
+
         timer->period = period;
         timer->last_run = ulTicks;
         timer->callback = callback;
@@ -56,7 +62,7 @@ uint32_t u_timer_handler(struct u_timer * timer, uint32_t current_tick)
 uint32_t u_timer_loop(void)
 {
         uint32_t now_tick = ulTicks;
-        struct u_timer * timer_node = tTimerList;
+        struct u_timer * timer_node = tpTimerList;
 
         while (timer_node != NULL) {
                 _handle_timer(timer_node, now_tick);
@@ -64,7 +70,7 @@ uint32_t u_timer_loop(void)
         }
 
         uint32_t time_until_next = U_TIMER_NO_TIMER_READY;
-        timer_node = tTimerList;
+        timer_node = tpTimerList;
         
         while(timer_node) {
                 if(!timer_node->paused) {
@@ -167,13 +173,13 @@ static uint32_t _get_remaining_time(struct u_timer * timer, uint32_t current_tic
 
 static void _add_timer(struct u_timer * timer)
 {
-        timer->next = tTimerList;
-        tTimerList = timer;
+        timer->next = tpTimerList;
+        tpTimerList = timer;
 }
 
 static void _remove_timer(struct u_timer * timer)
 {
-        struct u_timer ** pp = &tTimerList;
+        struct u_timer ** pp = &tpTimerList;
 
         while(*pp) {
                 if(*pp == timer) {
